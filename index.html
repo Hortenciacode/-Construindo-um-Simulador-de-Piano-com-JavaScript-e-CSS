@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Piano</title>
+    <!-- Carregando o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para o piano.
+          Usamos classes CSS normais aqui para estados (como 'active') 
+          e para o posicionamento complexo das teclas pretas.
+        */
+
+        body {
+            /* Um fundo gradiente suave - Alterado para um tom bege/creme */
+            background-image: linear-gradient(to top, #f3e9d2 0%, #fdf8e8 100%);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .piano {
+            /* Definimos a largura total para o container do piano */
+            /* 11 teclas brancas * 4rem (w-16) = 44rem */
+            width: 44rem; 
+            height: 20rem; /* h-80 */
+        }
+
+        .key {
+            /* Estilo base para todas as teclas */
+            /* Alterado para uma borda marrom escura */
+            border: 2px solid #5d4037; 
+            border-radius: 0.375rem; /* rounded-md */
+            cursor: pointer;
+            transition: all 0.1s ease;
+            position: relative; /* Para posicionar a dica da tecla */
+        }
+
+        .key.white {
+            width: 4rem; /* w-16 */
+            height: 20rem; /* h-80 */
+            /* Alterado para um branco-sujo/creme */
+            background-color: #fafafa;
+        }
+
+        .key.black {
+            width: 2.5rem; /* w-10 */
+            height: 12rem; /* h-48 */
+            /* Alterado para um preto/carvão suave */
+            background-color: #212121;
+            z-index: 10;
+            position: absolute; /* Posicionamento absoluto em relação ao piano */
+        }
+
+        /* Estados ativos para feedback visual - Cores alteradas */
+        .key.white.active {
+            /* Alterado de azul para amarelo claro */
+            background-color: #fef9c3; /* bg-yellow-100 */
+            transform: scale(0.98);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .key.black.active {
+            /* Alterado de azul para âmbar/dourado */
+            background-color: #f59e0b; /* bg-amber-500 */
+            transform: scale(0.98);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.2);
+        }
+
+        /* Dica de qual tecla do teclado pressionar */
+        .key-hint {
+            position: absolute;
+            bottom: 0.5rem; /* bottom-2 */
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 600; /* font-semibold */
+            font-size: 0.875rem; /* text-sm */
+            pointer-events: none; /* Impede que o texto bloqueie o clique na tecla */
+            text-transform: uppercase;
+        }
+        
+        .white .key-hint { color: #374151; } /* text-gray-700 */
+        .black .key-hint { color: #f3f4f6; } /* text-gray-100 */
+
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Container principal que centraliza tudo -->
+    <!-- Alterada a cor do container para um marrom escuro "amadeirado" -->
+    <div class="piano-container bg-yellow-900 p-6 md:p-8 rounded-lg shadow-2xl">
+        
+        <header class="text-center mb-6">
+            <!-- Alteradas as cores do texto para combinar com o novo tema */ -->
+            <h1 class="text-3xl md:text-4xl font-bold text-yellow-50">Simulador de Piano</h1>
+            <p class="text-yellow-200 mt-2">Toque com o mouse ou com o teclado!</p>
+        </header>
+
+        <!-- O Piano -->
+        <!-- 'relative' é crucial para o posicionamento das teclas pretas -->
+        <div class="piano relative flex">
+            
+            <!-- Teclas Brancas -->
+            <!-- Cada tecla tem um 'data-note' (a nota musical) e 'data-key' (a tecla do teclado) -->
+            <div data-note="C4" data-key="a" class="key white"><span class="key-hint">a</span></div>
+            <div data-note="D4" data-key="s" class="key white"><span class="key-hint">s</span></div>
+            <div data-note="E4" data-key="d" class="key white"><span class="key-hint">d</span></div>
+            <div data-note="F4" data-key="f" class="key white"><span class="key-hint">f</span></div>
+            <div data-note="G4" data-key="g" class="key white"><span class="key-hint">g</span></div>
+            <div data-note="A4" data-key="h" class="key white"><span class="key-hint">h</span></div>
+            <div data-note="B4" data-key="j" class="key white"><span class="key-hint">j</span></div>
+            <div data-note="C5" data-key="k" class="key white"><span class="key-hint">k</span></div>
+            <div data-note="D5" data-key="l" class="key white"><span class="key-hint">l</span></div>
+            <div data-note="E5" data-key=";" class="key white"><span class="key-hint">;</span></div>
+            <div data-note="F5" data-key="'" class="key white"><span class="key-hint">'</span></div>
+
+            <!-- Teclas Pretas -->
+            <!-- Posicionadas com 'style="left: ..."' 
+                 A lógica é: (posição da tecla branca anterior) - (metade da largura da tecla preta)
+                 Ex: 4rem (largura da tecla branca) - (2.5rem / 2) = 2.75rem
+            -->
+            <div data-note="Db4" data-key="w" class="key black" style="left: 2.75rem;"><span class="key-hint">w</span></div>
+            <div data-note="Eb4" data-key="e" class="key black" style="left: 6.75rem;"><span class="key-hint">e</span></div>
+            <!-- Sem tecla preta entre E e F -->
+            <div data-note="Gb4" data-key="t" class="key black" style="left: 14.75rem;"><span class="key-hint">t</span></div>
+            <div data-note="Ab4" data-key="y" class="key black" style="left: 18.75rem;"><span class="key-hint">y</span></div>
+            <div data-note="Bb4" data-key="u" class="key black" style="left: 22.75rem;"><span class="key-hint">u</span></div>
+            <!-- Sem tecla preta entre B e C -->
+            <div data-note="Db5" data-key="o" class="key black" style="left: 30.75rem;"><span class="key-hint">o</span></div>
+            <div data-note="Eb5" data-key="p" class="key black" style="left: 34.75rem;"><span class="key-hint">p</span></div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Mapeamento das notas para suas frequências em Hertz (Hz)
+        const NOTE_FREQUENCIES = {
+            'C4': 261.63, 'Db4': 277.18, 'D4': 293.66, 'Eb4': 311.13, 'E4': 329.63,
+            'F4': 349.23, 'Gb4': 369.99, 'G4': 392.00, 'Ab4': 415.30, 'A4': 440.00,
+            'Bb4': 466.16, 'B4': 493.88, 'C5': 523.25, 'Db5': 554.37, 'D5': 587.33,
+            'Eb5': 622.25, 'E5': 659.25, 'F5': 698.46
+        };
+
+        // O AudioContext é a nossa "placa de som" virtual no navegador.
+        // Iniciamos como nulo e o criaremos no primeiro clique/tecla, 
+        // devido às políticas de autoplay dos navegadores.
+        let audioCtx = null;
+
+        /**
+         * Toca uma nota musical usando a Web Audio API.
+         * @param {string} note - A nota a ser tocada (ex: 'C4', 'Db4').
+         */
+        function playNote(note) {
+            if (!NOTE_FREQUENCIES[note]) {
+                // Se a nota não existe no nosso mapa, não faz nada
+                return;
+            }
+            
+            if (audioCtx === null) {
+                // Cria o AudioContext na primeira interação do usuário
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            const freq = NOTE_FREQUENCIES[note];
+
+            // 1. Criar um Oscilador (gera a onda sonora)
+            const oscillator = audioCtx.createOscillator();
+            oscillator.type = 'triangle'; // 'sine', 'square', 'sawtooth', 'triangle'
+            oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            // 2. Criar um GainNode (controla o volume)
+            // Isso é importante para evitar "cliques" no som e para simular o decaimento da nota
+            const gainNode = audioCtx.createGain();
+            
+            // Define o volume inicial e um decaimento suave (fade out)
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime); // Volume inicial
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1); // Fade out em 1 segundo
+
+            // 3. Conectar os "nós" de áudio
+            // Oscilador -> Controle de Volume -> Saída de Som (alto-falantes)
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            // 4. Iniciar e parar o oscilador
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 1); // Para de tocar após 1 segundo (quando o fade out termina)
+        }
+
+        /**
+         * Lida com o pressionamento de uma tecla (visual e som).
+         * @param {HTMLElement} keyElement - O elemento <div> da tecla.
+         */
+        function handlePress(keyElement) {
+            if (!keyElement) return; // Se o elemento não for encontrado
+
+            const note = keyElement.dataset.note;
+            
+            // Toca o som
+            playNote(note);
+
+            // Adiciona o feedback visual
+            keyElement.classList.add('active');
+
+            // Remove o feedback visual após 200ms
+            setTimeout(() => {
+                keyElement.classList.remove('active');
+            }, 200);
+        }
+
+        // --- Event Listeners ---
+
+        // 1. Ouvinte para Pressionamento de Tecla do Teclado
+        document.addEventListener('keydown', (event) => {
+            // event.key nos dá a tecla pressionada (ex: 'a', 'w', ';')
+            const key = event.key;
+            
+            // Encontra o elemento da tecla do piano correspondente usando o data-attribute
+            const keyElement = document.querySelector(`.key[data-key="${key}"]`);
+            
+            handlePress(keyElement);
+        });
+
+        // 2. Ouvinte para Cliques do Mouse
+        // Selecionamos o container do piano para usar "event delegation"
+        const piano = document.querySelector('.piano');
+        piano.addEventListener('mousedown', (event) => {
+            // event.target é o elemento exato clicado
+            // .closest('.key') encontra o elemento 'key' pai mais próximo
+            const keyElement = event.target.closest('.key');
+            
+            handlePress(keyElement);
+        });
+
+    </script>
+</body>
+</html>
